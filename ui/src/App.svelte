@@ -100,7 +100,12 @@
   function toggleAll(key) {
     const c = $state.snapshot(config);
     const on = !c.Accounts.filter((a) => a.On).every((a) => a[key]);
-    c.Accounts.forEach((a) => (a[key] = on));
+    // ULTRA e Economia se excluem: ligar um desliga o outro.
+    const other = { Ultra: 'Economy', Economy: 'Ultra' }[key];
+    c.Accounts.forEach((a) => {
+      a[key] = on;
+      if (on && other) a[other] = false;
+    });
     save(c);
   }
   function setAccount(i, patch) {
@@ -509,8 +514,8 @@
             <h3>Conta</h3>
             <label>Nome <input bind:value={a.Name} /></label>
             <label><input type="checkbox" bind:checked={a.On} /> Ligada</label>
-            <label><input type="checkbox" bind:checked={a.Ultra} /> Modo ULTRA</label>
-            <label><input type="checkbox" bind:checked={a.Economy} /> Modo Economia</label>
+            <label><input type="checkbox" bind:checked={a.Ultra} onchange={(e) => e.currentTarget.checked && (a.Economy = false)} /> Modo ULTRA</label>
+            <label><input type="checkbox" bind:checked={a.Economy} onchange={(e) => e.currentTarget.checked && (a.Ultra = false)} /> Modo Economia</label>
             <label><input type="checkbox" bind:checked={a.ReduceMotion} /> Menos animações</label>
             <label><input type="checkbox" bind:checked={a.Muted} /> Mudo</label>
             <label>Zoom <input type="number" step="0.1" min="0.5" max="1.5" bind:value={a.Zoom} /></label>
